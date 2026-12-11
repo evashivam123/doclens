@@ -86,7 +86,13 @@ The frontend already has Tailwind CSS 4 configured through `postcss.config.mjs` 
 
 ## Run all three services
 
-Start each service in its own terminal from the repository root.
+From the repository root, run this command to start all three services together (the auth and frontend dependencies must be installed, and `chat_bot/.venv` must be set up):
+
+```sh
+(cd auth && PORT=3001 npm run dev) & (cd chat_bot && .venv/bin/uvicorn app.main:app --reload --port 8000) & (cd frontend && npm run dev) & wait
+```
+
+Press `Ctrl+C` to stop the services. You can also start them separately in their own terminals:
 
 **Terminal 1 — auth API**
 
