@@ -12,11 +12,12 @@ from app.services.gemini_service import embed_texts
 
 
 class PdfService:
-    def __init__(self, settings, session_repository, vector_repository, gemini_client):
+    def __init__(self, settings, session_repository, vector_repository, gemini_client, message_repository=None):
         self.settings = settings
         self.sessions = session_repository
         self.vectors = vector_repository
         self.gemini = gemini_client
+        self.messages = message_repository
 
     def create_session(self, file_name: str, content_type: str, content: bytes,
                        title: Optional[str], user_id: str) -> dict:
@@ -105,6 +106,15 @@ class PdfService:
             "pageCount": item.get("pageCount"),
             "createdAt": item.get("createdAt"),
         } for item in sessions]
+
+    def delete_session(self, session_id: str, user_id: str) -> None:
+        if not self.sessions.find_owned(session_id, user_id):
+            raise ApiError(404, "PDF session not found")
+        if self.vectors:
+            self.vectors.delete_session_vectors(session_id, user_id)
+        if self.messages:
+            self.messages.delete_for_session(session_id, user_id)
+        self.sessions.delete_owned(session_id, user_id)
 
     def _upload_to_imagekit(self, session_id: str, file_name: str, content: bytes) -> dict:
         try:

@@ -19,6 +19,10 @@ class SessionRepository:
     def find_owned(self, session_id: str, user_id: str):
         return self.collection.find_one({"sessionId": session_id, "userId": user_id})
 
+    def delete_owned(self, session_id: str, user_id: str) -> bool:
+        result = self.collection.delete_one({"sessionId": session_id, "userId": user_id})
+        return result.deleted_count == 1
+
     def list_for_user(self, user_id: str) -> list[dict]:
         return list(self.collection.find(
             {"userId": user_id},

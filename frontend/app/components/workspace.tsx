@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, DragEvent, FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { askQuestion, getMessages, getSessions, uploadPdf } from "../lib/api";
+import { askQuestion, deleteSession, getMessages, getSessions, uploadPdf } from "../lib/api";
 import type { ChatMessage, PdfSession, User } from "../lib/api";
 import { Icon } from "./icons";
 
@@ -37,6 +37,7 @@ export function Workspace({ user, initialSessions, initialError, onLogout, onUna
   const [dragging, setDragging] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [filter, setFilter] = useState("");
+  const [deletingId, setDeletingId] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
   const activeSession = sessions.find((session) => session.id === selectedId) || null;
@@ -151,6 +152,27 @@ export function Workspace({ user, initialSessions, initialError, onLogout, onUna
     }
   }
 
+  async function removeSession(session: PdfSession) {
+    if (!window.confirm(`Delete “${session.title}” and its chat? This cannot be undone.`)) return;
+    setDeletingId(session.id);
+    setWorkspaceError("");
+    try {
+      await deleteSession(session.id);
+      const remaining = sessions.filter((item) => item.id !== session.id);
+      setSessions(remaining);
+      if (selectedId === session.id) {
+        setSelectedId(remaining.find((item) => item.status === "ready")?.id || "");
+        setMessages([]);
+      }
+    } catch (error) {
+      const requestError = error as Error & { status?: number };
+      if (requestError.status === 401) onUnauthorized();
+      setWorkspaceError(requestError.message || "Could not delete this chat.");
+    } finally {
+      setDeletingId("");
+    }
+  }
+
   function submitQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendQuestion();
@@ -185,11 +207,14 @@ export function Workspace({ user, initialSessions, initialError, onLogout, onUna
         <label className="library-search"><Icon name="search" /><input aria-label="Search your PDFs" placeholder="Find a document" value={filter} onChange={(event) => setFilter(event.target.value)} />{filter && <button onClick={() => setFilter("")} aria-label="Clear search"><Icon name="close" /></button>}</label>
         <nav className="document-list" aria-label="Your PDF sessions">
           {filteredSessions.map((session) => (
-            <button key={session.id} className={`document-link ${session.id === selectedId ? "document-active" : ""}`} onClick={() => { setSelectedId(session.id); setSendError(""); setMobileNavOpen(false); }}>
-              <span className="document-icon"><Icon name="file" /></span>
-              <span className="document-link-copy"><strong>{session.title || "Untitled PDF"}</strong><small>{session.status === "ready" ? `${session.pageCount || "PDF"} ${session.pageCount === 1 ? "page" : "pages"}` : session.status}</small></span>
-              {session.status === "ready" && <span className="ready-dot" />}
-            </button>
+            <div key={session.id} className={`document-link ${session.id === selectedId ? "document-active" : ""}`}>
+              <button className="document-select" onClick={() => { setSelectedId(session.id); setSendError(""); setMobileNavOpen(false); }}>
+                <span className="document-icon"><Icon name="file" /></span>
+                <span className="document-link-copy"><strong>{session.title || "Untitled PDF"}</strong><small>{session.status === "ready" ? `${session.pageCount || "PDF"} ${session.pageCount === 1 ? "page" : "pages"}` : session.status}</small></span>
+                {session.status === "ready" && <span className="ready-dot" />}
+              </button>
+              <button className="session-delete" onClick={() => void removeSession(session)} disabled={deletingId === session.id} aria-label={`Delete ${session.title}`} title="Delete chat">{deletingId === session.id ? <span className="spinner" /> : <Icon name="trash" />}</button>
+            </div>
           ))}
           {filteredSessions.length === 0 && <p className="library-empty">{sessions.length ? "No matching documents." : "Your PDFs will show up here."}</p>}
         </nav>
@@ -259,7 +284,54 @@ export function Workspace({ user, initialSessions, initialError, onLogout, onUna
 
 function MessageBubble({ message, initials }: { message: ChatMessage; initials: string }) {
   const userMessage = message.role === "user";
-  return <article className={`message-row ${userMessage ? "message-user" : "message-assistant"}`}><span className={userMessage ? "message-user-avatar" : "assistant-avatar"}>{userMessage ? initials || "D" : <Icon name="spark" />}</span><div className="message-content"><span className="message-author">{userMessage ? "You" : "DocLens"}</span><div className="message-text">{message.content}</div>{message.sources && message.sources.length > 0 && <div className="source-list"><span>From your PDF</span>{message.sources.slice(0, 4).map((source, index) => <span className="source-chip" key={`${source.page}-${source.chunkIndex}-${index}`}>p. {source.page}</span>)}</div>}</div></article>;
+  return <article className={`message-row ${userMessage ? "message-user" : "message-assistant"}`}><span className={userMessage ? "message-user-avatar" : "assistant-avatar"}>{userMessage ? initials || "D" : <Icon name="spark" />}</span><div className="message-content"><span className="message-author">{userMessage ? "You" : "DocLens"}</span><div className="message-text"><FormattedMessage content={message.content} /></div>{message.sources && message.sources.length > 0 && <div className="source-list"><span>From your PDF</span>{message.sources.slice(0, 4).map((source, index) => <span className="source-chip" key={`${source.page}-${source.chunkIndex}-${index}`}>p. {source.page}</span>)}</div>}</div></article>;
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const clean = content
+    .replace(/&#x20;|&#32;|&nbsp;/gi, " ")
+    .replace(/&#x([\da-f]{1,6});/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/\\\r?\n/g, "\n")
+    .replace(/\\([\\`*_{}[\]()#+.!|>~-])/g, "$1")
+    .replace(/\\(?![\\])/g, "");
+  const lines = clean.split(/\r?\n/);
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flushList = () => {
+    if (list.length) blocks.push(<ul key={`list-${blocks.length}`}>{list.map((item, index) => <li key={index}>{inlineMarkdown(item)}</li>)}</ul>);
+    list = [];
+  };
+  lines.forEach((line) => {
+    const value = line.trim();
+    if (!value) { flushList(); return; }
+    const heading = value.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) { flushList(); blocks.push(<h3 key={`heading-${blocks.length}`}>{inlineMarkdown(heading[2])}</h3>); return; }
+    const item = value.match(/^(?:[*+-]|\d+[.)])\s+(.+)$/);
+    if (item) { list.push(item[1]); return; }
+    flushList();
+    blocks.push(<p key={`paragraph-${blocks.length}`}>{inlineMarkdown(value)}</p>);
+  });
+  flushList();
+  return <>{blocks}</>;
+}
+
+function inlineMarkdown(text: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const pattern = /(\*\*|__)(.+?)\1|(`)(.+?)\3|(\*)([^*]+?)\5|(_)([^_]+?)\7|(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))/g;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text))) {
+    if (match.index > cursor) nodes.push(text.slice(cursor, match.index));
+    if (match[1]) nodes.push(<strong key={match.index}>{match[2]}</strong>);
+    else if (match[3]) nodes.push(<code key={match.index}>{match[4]}</code>);
+    else if (match[5]) nodes.push(<em key={match.index}>{match[6]}</em>);
+    else if (match[7]) nodes.push(<em key={match.index}>{match[8]}</em>);
+    else if (match[9]) nodes.push(<a key={match.index} href={match[11]} target="_blank" rel="noreferrer">{match[10]}</a>);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < text.length) nodes.push(text.slice(cursor));
+  return nodes;
 }
 
 function formatBytes(bytes: number) {

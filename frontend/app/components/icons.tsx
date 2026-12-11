@@ -3,7 +3,7 @@ import type { ReactNode, SVGProps } from "react";
 export type IconName =
   | "spark" | "library" | "plus" | "file" | "upload" | "arrow" | "logout"
   | "menu" | "close" | "send" | "chevron" | "check" | "clock" | "message"
-  | "external" | "lock" | "mail" | "user" | "eye" | "search" | "moon";
+  | "external" | "lock" | "mail" | "user" | "eye" | "search" | "moon" | "trash";
 
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const shared = {
@@ -36,6 +36,7 @@ export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconN
     eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></>,
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></>,
     moon: <><path d="M20.8 13A8.5 8.5 0 0 1 11 3.2 8.5 8.5 0 1 0 20.8 13Z" /></>,
+    trash: <><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" /></>,
   };
 
   return <svg viewBox="0 0 24 24" aria-hidden="true" {...shared} {...props}>{shapes[name]}</svg>;

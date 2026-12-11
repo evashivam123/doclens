@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 type RouteContext = { params: Promise<{ path: string[] }> };
 const chatApiUrl = () => (process.env.CHAT_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
-async function proxy(request: Request, context: RouteContext, method: "GET" | "POST") {
+async function proxy(request: Request, context: RouteContext, method: "GET" | "POST" | "DELETE") {
   const token = (await cookies()).get("doclens_token")?.value;
   if (!token) return Response.json({ detail: "Sign in to continue" }, { status: 401 });
   const { path } = await context.params;
@@ -35,4 +35,8 @@ export async function GET(request: Request, context: RouteContext) {
 
 export async function POST(request: Request, context: RouteContext) {
   return proxy(request, context, "POST");
+}
+
+export async function DELETE(request: Request, context: RouteContext) {
+  return proxy(request, context, "DELETE");
 }

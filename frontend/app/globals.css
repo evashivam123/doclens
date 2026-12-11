@@ -121,9 +121,15 @@
   .library-search button { @apply grid place-items-center; width: 20px; height: 20px; padding: 0; color: #a4b0a4; background: transparent; border: 0; }
   .library-search button svg { width: 13px; height: 13px; }
   .document-list { @apply mt-2 flex-1 overflow-y-auto; }
-  .document-link { @apply flex w-full items-center gap-2.5 rounded-xl text-left transition; min-height: 52px; margin: 2px 0; padding: 7px 9px; color: #adb9ae; background: transparent; border: 1px solid transparent; }
+  .document-link { @apply flex w-full items-center gap-1 rounded-xl text-left transition; min-height: 52px; margin: 2px 0; padding: 4px; color: #adb9ae; background: transparent; border: 1px solid transparent; }
   .document-link:hover { color: #eef3eb; background: #ffffff09; }
   .document-active { color: #f4f7ef; background: #ffffff0d !important; border-color: #ffffff11; }
+  .document-select { @apply flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left; min-height: 42px; padding: 3px 5px; color: inherit; background: transparent; border: 0; }
+  .session-delete { @apply grid shrink-0 place-items-center rounded-lg transition; width: 29px; height: 29px; color: #829083; background: transparent; border: 0; opacity: 0; }
+  .document-link:hover .session-delete, .document-active .session-delete, .session-delete:focus-visible { opacity: 1; }
+  .session-delete:hover { color: #ffd4cb; background: #ffffff12; }
+  .session-delete:disabled { opacity: .7; }
+  .session-delete svg { width: 14px; height: 14px; }
   .document-icon { @apply grid shrink-0 place-items-center rounded-lg; width: 31px; height: 34px; color: #b9d88a; background: #d5f18b13; }
   .document-icon svg { width: 17px; height: 17px; }
   .document-link-copy { @apply min-w-0 flex-1; }
@@ -220,7 +226,15 @@
   .message-user-avatar { width: 30px; height: 30px; }
   .message-content { min-width: 0; flex: 1; padding-top: 2px; }
   .message-author { display: block; margin-bottom: 7px; color: #788078; font-size: 10px; font-weight: 700; }
-  .message-text { color: #354138; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .message-text { color: #354138; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+  .message-text p { margin: 0 0 10px; }
+  .message-text p:last-child { margin-bottom: 0; }
+  .message-text h3 { margin: 18px 0 7px; color: #26362b; font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .message-text ul { margin: 4px 0 12px; padding-left: 22px; list-style: disc; }
+  .message-text li { margin: 3px 0; padding-left: 2px; }
+  .message-text strong { color: #29392e; font-weight: 700; }
+  .message-text code { padding: 2px 5px; border-radius: 4px; color: #43543c; background: #edf1e9; font-family: ui-monospace, monospace; font-size: .92em; }
+  .message-text a { color: #587b43; text-decoration: underline; }
   .message-user .message-text { color: #25332a; }
   .source-list { @apply flex flex-wrap items-center gap-1.5; margin-top: 12px; }
   .source-list > span:first-child { margin-right: 3px; color: #90988f; font-size: 9px; }
@@ -298,6 +312,7 @@
 }
 
 @media (max-width: 800px) {
+  .session-delete { opacity: 1; }
   .auth-story { width: 46%; padding: 26px 4vw 22px; }
   .auth-story .story-label { display: none; }
   .story-copy h1 { font-size: clamp(43px, 6vw, 58px); letter-spacing: -3.5px; }

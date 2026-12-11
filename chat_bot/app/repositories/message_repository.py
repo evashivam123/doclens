@@ -16,6 +16,9 @@ class MessageRepository:
              "content": answer, "createdAt": created_at + timedelta(milliseconds=1)},
         ])
 
+    def delete_for_session(self, session_id: str, user_id: str) -> None:
+        self.collection.delete_many({"sessionId": session_id, "userId": user_id})
+
     def list_recent(self, session_id: str, user_id: str, limit: int = 12) -> list[dict]:
         messages = list(self.collection.find(
             {"sessionId": session_id, "userId": user_id},

@@ -4,9 +4,23 @@ FastAPI service for PDF upload, per-PDF sessions, vector retrieval, and chat. Th
 
 ## Setup
 
-Create a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, and fill in the service credentials. Put the database name in the MongoDB URI path (for example, `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/doclens`) and use the same URI and `JWT_SECRET` in the auth service. The default Gemini embedding dimension is `1536`, so create a Pinecone dense index with dimension `1536` (or set `GEMINI_EMBEDDING_DIMENSION` to match your index).
+Create a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, and fill in the service credentials. Put the database name in the MongoDB URI path (for example, `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/doclens`) and use the same URI and `JWT_SECRET` in the auth service. This service requests 3,072-dimensional Gemini embeddings and uses a standard Pinecone vector index with the same dimension.
 
-Gemini is used for both answers (`GEMINI_MODEL`) and embeddings (`GEMINI_EMBEDDING_MODEL`). After changing embedding providers, re-upload PDFs that were indexed with the previous model so their vectors use the same embedding space as new questions.
+Gemini is used for both answers (`GEMINI_MODEL`) and embeddings (`GEMINI_EMBEDDING_MODEL`). Create the standard vector index (not a document-schema index):
+
+```sh
+python create_index.py
+```
+
+To isolate Pinecone from the API, run the direct write check after the index is ready:
+
+```sh
+python test_pinecone.py
+```
+
+After changing embedding providers or indexes, re-upload PDFs so their vectors are written to the new index using the same embedding space as new questions.
+
+At startup, the chat API logs the Pinecone index name it loaded. If you still see the document-schema error, verify that this line says `doclens-gemini`, that this index was created by `python create_index.py`, and that the FastAPI process was restarted after editing `.env`.
 
 Run from `chat_bot/`:
 

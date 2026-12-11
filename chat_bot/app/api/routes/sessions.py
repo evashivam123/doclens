@@ -35,6 +35,12 @@ def list_sessions(request: Request, user: dict = Depends(get_current_user)):
     return {"sessions": request.app.state.pdf_service.list_sessions(user["id"])}
 
 
+@router.delete("/{session_id}")
+def delete_session(session_id: str, request: Request, user: dict = Depends(get_current_user)):
+    request.app.state.pdf_service.delete_session(session_id, user["id"])
+    return {"deleted": True, "sessionId": session_id}
+
+
 @router.post("/{session_id}/chat")
 def ask_question(
     session_id: str,

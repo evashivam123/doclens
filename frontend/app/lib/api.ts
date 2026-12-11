@@ -48,6 +48,11 @@ export async function getMessages(sessionId: string) {
   return readResponse<{ messages: ChatMessage[] }>(response);
 }
 
+export async function deleteSession(sessionId: string) {
+  const response = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+  return readResponse<{ deleted: boolean; sessionId: string }>(response);
+}
+
 export async function askQuestion(sessionId: string, question: string) {
   const response = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/chat`, {
     method: "POST",
