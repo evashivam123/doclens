@@ -8,14 +8,15 @@ import requests
 from pypdf import PdfReader
 
 from app.core.errors import ApiError
+from app.services.gemini_service import embed_texts
 
 
 class PdfService:
-    def __init__(self, settings, session_repository, vector_repository, openai_client):
+    def __init__(self, settings, session_repository, vector_repository, gemini_client):
         self.settings = settings
         self.sessions = session_repository
         self.vectors = vector_repository
-        self.openai = openai_client
+        self.gemini = gemini_client
 
     def create_session(self, file_name: str, content_type: str, content: bytes,
                        title: Optional[str], user_id: str) -> dict:
@@ -27,8 +28,8 @@ class PdfService:
             raise ApiError(503, "ImageKit is not configured")
         if not self.vectors:
             raise ApiError(503, "Pinecone is not configured")
-        if not self.openai:
-            raise ApiError(503, "OpenAI is not configured")
+        if not self.gemini:
+            raise ApiError(503, "Gemini is not configured")
 
         session_id = str(uuid.uuid4())
         safe_name = Path(file_name or "document.pdf").name
@@ -55,13 +56,14 @@ class PdfService:
 
             for offset in range(0, len(chunks), 100):
                 batch = chunks[offset:offset + 100]
-                response = self.openai.embeddings.create(
-                    model=self.settings.openai_embedding_model,
-                    input=[chunk["text"] for chunk in batch],
+                embeddings = embed_texts(
+                    self.gemini,
+                    self.settings,
+                    [chunk["text"] for chunk in batch],
+                    task_type="RETRIEVAL_DOCUMENT",
                 )
-                embeddings = sorted(response.data, key=lambda item: item.index)
                 for chunk, embedding in zip(batch, embeddings):
-                    chunk["embedding"] = embedding.embedding
+                    chunk["embedding"] = embedding
             self.vectors.upsert_chunks(session_id, user_id, chunks)
             self.sessions.update(session_id, {
                 "status": "ready",

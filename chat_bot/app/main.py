@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from openai import OpenAI
+from google import genai
 from pinecone import Pinecone
 
 from app.api.routes.sessions import router as sessions_router
@@ -20,7 +20,7 @@ from app.services.pdf_service import PdfService
 async def lifespan(app: FastAPI):
     database = Database(settings.mongodb_uri)
     database.initialize()
-    openai_client = OpenAI(api_key=settings.openai_api_key) if settings.openai_api_key else None
+    gemini_client = genai.Client(api_key=settings.gemini_api_key) if settings.gemini_api_key else None
     pinecone_index = None
     if settings.pinecone_api_key and settings.pinecone_index:
         pinecone_index = Pinecone(api_key=settings.pinecone_api_key).Index(settings.pinecone_index)
@@ -29,9 +29,9 @@ async def lifespan(app: FastAPI):
     message_repository = MessageRepository(database)
 
     app.state.database = database
-    app.state.pdf_service = PdfService(settings, session_repository, vector_repository, openai_client)
+    app.state.pdf_service = PdfService(settings, session_repository, vector_repository, gemini_client)
     app.state.chat_service = ChatService(
-        settings, session_repository, message_repository, vector_repository, openai_client,
+        settings, session_repository, message_repository, vector_repository, gemini_client,
     )
     try:
         yield

@@ -4,7 +4,9 @@ FastAPI service for PDF upload, per-PDF sessions, vector retrieval, and chat. Th
 
 ## Setup
 
-Create a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, and fill in the service credentials. Put the database name in the MongoDB URI path (for example, `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/doclens`) and use the same URI and `JWT_SECRET` in the auth service. Create a Pinecone dense index with dimension `1536` when using the default `text-embedding-3-small` model.
+Create a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, and fill in the service credentials. Put the database name in the MongoDB URI path (for example, `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/doclens`) and use the same URI and `JWT_SECRET` in the auth service. The default Gemini embedding dimension is `1536`, so create a Pinecone dense index with dimension `1536` (or set `GEMINI_EMBEDDING_DIMENSION` to match your index).
+
+Gemini is used for both answers (`GEMINI_MODEL`) and embeddings (`GEMINI_EMBEDDING_MODEL`). After changing embedding providers, re-upload PDFs that were indexed with the previous model so their vectors use the same embedding space as new questions.
 
 Run from `chat_bot/`:
 
