@@ -8,8 +8,7 @@ function getEnv(name, fallback) {
 
 module.exports = {
   port: Number(process.env.PORT || 3000),
-  mongoUri: getEnv('MONGODB_URI', 'mongodb://127.0.0.1:27017'),
-  mongoDb: getEnv('MONGODB_DB', 'auth_api'),
+  mongoUri: getEnv('MONGODB_URI', 'mongodb://127.0.0.1:27017/doclens'),
   jwtSecret: getEnv('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
 };

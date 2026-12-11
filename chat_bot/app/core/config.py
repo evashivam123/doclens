@@ -9,8 +9,7 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class Settings:
-    mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017")
-    mongodb_db: str = os.getenv("MONGODB_DB", "auth_api")
+    mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/doclens")
     jwt_secret: Optional[str] = os.getenv("JWT_SECRET")
     jwt_algorithm: str = os.getenv("JWT_ALGORITHM", "HS256")
     openai_api_key: Optional[str] = os.getenv("OPENAI_API_KEY")

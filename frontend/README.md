@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DocLens frontend
 
-## Getting Started
+Responsive Next.js workspace for signing in, adding PDFs, browsing sessions, and chatting with one selected PDF at a time. Tailwind CSS 4 is loaded through the `@tailwindcss/postcss` PostCSS plugin.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Copy `.env.example` to `.env.local`.
+2. Start the auth API on port `3001` (the auth API defaults to `3000`, which Next.js also uses):
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```sh
+   PORT=3001 npm --prefix ../auth start
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Start the FastAPI chat service on port `8000` using its setup in `../chat_bot/README.md`. Set the same `MONGODB_URI` (including its database path) and `JWT_SECRET` in both backend `.env` files.
+4. Install frontend dependencies if needed, then run:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```sh
+   npm run dev
+   ```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Next.js route handlers proxy requests to the two backend services. The auth token is stored in a secure, HttpOnly, same-site cookie and is never placed in browser storage.

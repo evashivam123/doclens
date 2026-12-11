@@ -2,9 +2,9 @@ from pymongo import ASCENDING, DESCENDING, MongoClient
 
 
 class Database:
-    def __init__(self, uri: str, database_name: str):
+    def __init__(self, uri: str):
         self.client = MongoClient(uri, tz_aware=True)
-        self.db = self.client[database_name]
+        self.db = self.client.get_default_database()
 
     def initialize(self) -> None:
         self.db.users.create_index([("email", ASCENDING)], unique=True)

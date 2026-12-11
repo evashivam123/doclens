@@ -18,7 +18,7 @@ from app.services.pdf_service import PdfService
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    database = Database(settings.mongodb_uri, settings.mongodb_db)
+    database = Database(settings.mongodb_uri)
     database.initialize()
     openai_client = OpenAI(api_key=settings.openai_api_key) if settings.openai_api_key else None
     pinecone_index = None

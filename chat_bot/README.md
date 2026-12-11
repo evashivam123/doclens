@@ -4,7 +4,7 @@ FastAPI service for PDF upload, per-PDF sessions, vector retrieval, and chat. Th
 
 ## Setup
 
-Create a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, and fill in the service credentials. The MongoDB database name and `JWT_SECRET` must match the auth service. Create a Pinecone dense index with dimension `1536` when using the default `text-embedding-3-small` model.
+Create a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, and fill in the service credentials. Put the database name in the MongoDB URI path (for example, `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/doclens`) and use the same URI and `JWT_SECRET` in the auth service. Create a Pinecone dense index with dimension `1536` when using the default `text-embedding-3-small` model.
 
 Run from `chat_bot/`:
 

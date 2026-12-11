@@ -3,11 +3,11 @@ const { MongoClient } = require('mongodb');
 let client;
 let database;
 
-async function connectMongo(uri, dbName) {
+async function connectMongo(uri) {
   if (database) return database;
   client = new MongoClient(uri);
   await client.connect();
-  database = client.db(dbName);
+  database = client.db();
   await database.collection('users').createIndex({ email: 1 }, { unique: true });
   return database;
 }

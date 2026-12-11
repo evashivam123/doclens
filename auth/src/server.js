@@ -3,7 +3,7 @@ const { connectMongo, closeMongo } = require('./db/mongo');
 const createApp = require('./app');
 
 async function start() {
-  await connectMongo(config.mongoUri, config.mongoDb);
+  await connectMongo(config.mongoUri);
   const server = createApp(config).listen(config.port, () => {
     console.log(`Auth API listening on port ${config.port}`);
   });
